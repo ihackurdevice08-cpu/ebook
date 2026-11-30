@@ -491,7 +491,7 @@ const COLORS = { y: ['#fde047', '#ca8a04'], g: ['#86efac', '#16a34a'], b: ['#93c
 const S = {
   pdf: null, book: null, N: 0, sizes: [], cur: 1, scale: 1, zoom: 1, fit: 'width', mode: 'single', rotation: 0,
   pages: [], io: null, texts: null, query: '', results: [], resIdx: -1, caseSens: false,
-  cover: true, dbl: true, page: 'white', pal: 'navy', ui: 'light', noteFilter: 'all', lastColor: 'y', side: true,
+  cover: false, dbl: true, page: 'white', pal: 'navy', ui: 'light', noteFilter: 'all', lastColor: 'y', side: true,
   words: [], turn: 'page', flash: null, tts: false, lib: [],
 };
 let saveT = 0;
@@ -500,7 +500,7 @@ let saveT = 0;
 async function loadSettings() {
   let s = (await safe(DB.get('kv', 'settings'))) || {};
   if (s.v !== 3) { s = Object.assign({}, s, { mode: undefined, cover: false, v: 3 }); } /* 이전 버전에서 저장된 보기 방식은 새 기본값(두 쪽 펼침)으로 초기화 */
-  Object.assign(S, { mode: s.mode || (innerWidth > 560 ? 'double' : 'single'), fit: s.fit || 'page', zoom: s.zoom || 1, cover: true, dbl: s.dbl ?? true, page: s.page || 'white', pal: s.pal || 'navy', ui: s.ui || 'light', lastColor: s.lastColor || 'y', turn: s.turn || 'page', side: s.side ?? (innerWidth > 820) });
+  Object.assign(S, { mode: s.mode || (innerWidth > 560 ? 'double' : 'single'), fit: s.fit || 'page', zoom: s.zoom || 1, cover: false, dbl: s.dbl ?? true, page: s.page || 'white', pal: s.pal || 'navy', ui: s.ui || 'light', lastColor: s.lastColor || 'y', turn: s.turn || 'page', side: s.side ?? (innerWidth > 820) });
   S.words = (await safe(DB.get('kv', 'words'))) || [];
   applyTheme();
   $('#side').classList.toggle('closed', !S.side);
