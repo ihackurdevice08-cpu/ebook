@@ -1,9 +1,9 @@
 /* 공통: BGM 끄기/켜기 버튼. 영상 재생 시 자동 정지 */
 (function(){
   var btn=document.querySelector('.bgm');if(!btn)return;
-  var a=new Audio('assets/bgm.mp3');a.loop=true;a.volume=.35;
+  var a=new Audio('assets/bgm.mp3');a.loop=true;a.volume=.3;
   var on=false;
-  try{on=sessionStorage.getItem('bgm')!=='off'}catch(e){}
+  try{on=sessionStorage.getItem('bgm')==='on'}catch(e){}
   function label(){btn.textContent=(on&&!a.paused)?'BGM 끄기':'BGM 켜기'}
   function set(v){on=v;try{sessionStorage.setItem('bgm',v?'on':'off')}catch(e){}
     if(v){var p=a.play();if(p&&p.catch)p.catch(function(){})}else a.pause();label()}
