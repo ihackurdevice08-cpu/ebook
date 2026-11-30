@@ -1,9 +1,9 @@
 /* 공통: 글래스 헤더, 은은한 빛 배경, 이징 */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&display=swap");
-:root{--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--bg:#F4EEE3;--ink:#1B1814;--menu:#4A4238;--sub:#6B6052;--line:#DCD1BE;--tint:#EDE4D3;--navy:#14452F;--accent:#2F7D57;--ease:cubic-bezier(.2,.7,.2,1);--blue:#6DB08A}
-header{position:sticky;top:0;z-index:50;background:rgba(244,238,227,.74);-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px);border-bottom-color:rgba(231,224,212,.8)}
+:root{--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--bg:#FAF7F0;--ink:#1B1814;--menu:#4A4238;--sub:#6B6052;--line:#E6DECF;--tint:#F3EEE3;--navy:#14452F;--accent:#2F7D57;--ease:cubic-bezier(.2,.7,.2,1);--blue:#6DB08A}
+header{position:sticky;top:0;z-index:50;background:rgba(250,247,240,.74);-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px);border-bottom-color:rgba(231,224,212,.8)}
 body{background:var(--bg)}
-body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;background:radial-gradient(760px 520px at 92% -2%,rgba(109,176,138,.34),transparent 70%),radial-gradient(640px 640px at -4% 102%,rgba(217,189,148,.55),transparent 70%),radial-gradient(520px 420px at 58% 62%,rgba(47,125,87,.08),transparent 70%),radial-gradient(420px 360px at 12% 8%,rgba(200,226,205,.35),transparent 70%);animation:drift 22s ease-in-out infinite alternate}
+body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;background:radial-gradient(760px 520px at 92% -2%,rgba(109,176,138,.34),transparent 70%),radial-gradient(640px 640px at -4% 102%,rgba(226,208,176,.4),transparent 70%),radial-gradient(520px 420px at 58% 62%,rgba(47,125,87,.08),transparent 70%),radial-gradient(420px 360px at 12% 8%,rgba(200,226,205,.35),transparent 70%);animation:drift 22s ease-in-out infinite alternate}
 @keyframes drift{to{transform:translate3d(-2.5%,2%,0) scale(1.06)}}
 nav a{transition:color .2s}nav a:hover{color:var(--ink)}
 nav a.on::after{animation:grow .5s var(--ease) both;transform-origin:left}
