@@ -271,8 +271,10 @@ body{letter-spacing:-0.3px}
 #top .tb.on{background:#0B3A6F;color:#fff}
 #top .sep{background:var(--line)}
 #top #pageIn{border:1px solid var(--line);border-radius:0;background:#fff;color:var(--ink);height:30px}
-#title,#bLib{display:none!important}
 #drop{display:none!important}
+#lImp{display:none!important}
+#lAdd{transition:transform .15s,outline-color .15s;outline:2px dashed transparent;outline-offset:3px}
+#lAdd.drag{outline-color:#fff;transform:scale(1.05)}
 </style>
 </head>
 <body data-pal="navy">
@@ -492,7 +494,7 @@ async function addToLibrary(file) {
   const book = Object.assign({ bookmarks: [], annots: [], lastPage: 1, fav: false, added: Date.now() }, old, { id, name: file.name, title: old.title || title, pages: pdf.numPages, cover });
   await DB.put('files', new Blob([buf], { type: 'application/pdf' }), id);
   await DB.put('books', book);
-  pdf.destroy();
+  await pdf.destroy();
   return book;
 }
 async function makeCover(pdf) {
@@ -520,7 +522,7 @@ async function openBook(id) {
     const blob = await DB.get('files', id), book = await DB.get('books', id);
     if (!blob || !book) throw new Error('missing');
     const buf = await blob.arrayBuffer();
-    if (S.pdf) { try { S.pdf.destroy(); } catch (e) {} }
+    if (S.pdf) { try { await S.pdf.destroy(); } catch (e) {} }
     S.pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf), cMapUrl: CDN + 'cmaps/', cMapPacked: true, standardFontDataUrl: CDN + 'standard_fonts/' }).promise;
     S.book = book; S.N = S.pdf.numPages; S.texts = null; S.query = ''; S.results = []; S.resIdx = -1; S.rotation = 0;
     S.cur = clamp(book.lastPage || 1, 1, S.N);
@@ -1146,8 +1148,8 @@ let libTab = 'all', libQ = '';
 async function renderLib() {
   S.lib = ((await safe(DB.all('books'))) || []).sort((a, b) => (b.lastRead || b.added || 0) - (a.lastRead || a.added || 0));
   const lib = $('#lib');
-  lib.innerHTML = `<div id="libHero"><h1>내 책꽂이</h1><p>PDF를 올리면 마지막으로 읽던 쪽부터 이어서 읽을 수 있습니다. 북마크와 메모는 이 브라우저에 저장됩니다.</p>
-  <div id="libBar"><button class="pill" id="lAdd">${ic('plus')}PDF 추가</button><input id="libQ" placeholder="책 이름 검색" value="${esc(libQ)}" aria-label="책 검색"><button class="pill" id="lImp" style="background:rgba(255,255,255,.2);color:#fff;box-shadow:none">${ic('upload')}백업 불러오기</button>${S.book ? `<button class="pill" id="lBack" style="background:rgba(255,255,255,.2);color:#fff;box-shadow:none">${ic('open')}읽던 책으로</button>` : ''}</div></div>
+  lib.innerHTML = `<div id="libHero"><h1>내 책꽂이</h1><p>보고서와 작업 과정 문서를 꽂아 두었습니다. 마지막으로 읽던 쪽부터 이어서 읽을 수 있고, 북마크와 메모는 이 브라우저에 저장됩니다.</p>
+  <div id="libBar"><button class="pill" id="lAdd" title="눌러서 PDF를 고르거나, 파일을 끌어다 놓으세요">${ic('plus')}PDF 추가 · 끌어다 놓기</button><input id="libQ" placeholder="책 이름 검색" value="${esc(libQ)}" aria-label="책 검색"><button class="pill" id="lImp" style="background:rgba(255,255,255,.2);color:#fff;box-shadow:none">${ic('upload')}백업 불러오기</button></div></div>
   <div id="libTabs">${[['all', '전체'], ['ing', '읽는 중'], ['done', '완독'], ['fav', '즐겨찾기']].map(([k, t]) => `<button data-t="${k}" class="${libTab === k ? 'on' : ''}">${t}</button>`).join('')}</div>
   <div id="shelf"></div>`;
   paintShelf();
@@ -1174,12 +1176,12 @@ $('#fileIn').onchange = e => { openFiles(e.target.files); e.target.value = ''; }
 /* 드래그 앤 드롭 */
 const dz = document.createElement('div'); dz.id = 'drop'; dz.classList.add('hide'); document.body.appendChild(dz);
 let dzT = 0; const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
-const hideDz = () => { clearTimeout(dzT); dz.classList.add('hide'); };
+const hideDz = () => { clearTimeout(dzT); dz.classList.add('hide'); const la = $('#lAdd'); if (la) la.classList.remove('drag'); };
 addEventListener('dragover', e => {
   if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy';
   const inLib = !$('#lib').classList.contains('hide');
   dz.textContent = inLib ? 'PDF를 놓으면 책꽂이에 추가됩니다' : 'PDF를 놓으면 바로 열립니다';
-  dz.classList.remove('hide'); clearTimeout(dzT); dzT = setTimeout(hideDz, 160); /* 드래그가 멈추거나 창을 벗어나면 안내를 닫는다 */
+  dz.classList.remove('hide'); if (inLib) { const la = $('#lAdd'); if (la) la.classList.add('drag'); } clearTimeout(dzT); dzT = setTimeout(hideDz, 160); /* 드래그가 멈추거나 창을 벗어나면 안내를 닫는다 */
 });
 addEventListener('drop', e => {
   if (!hasFiles(e)) return; e.preventDefault(); hideDz();
@@ -1228,7 +1230,15 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) flush
   await loadSettings();
   await renderLib();
   $('#lib').classList.add('hide');
-  try { const r = await fetch('assets/report.pdf'); const b = await r.blob(); const f = new File([b], '데이터 분석을 통한 문제 해결.pdf', { type: 'application/pdf' }); await openBookFromBlob(f, f.name); }
+  try {
+    const getPdf = async (u, n) => { const r = await fetch(u); if (!r.ok) throw new Error(u); return new File([await r.blob()], n, { type: 'application/pdf' }); };
+    const fr = await getPdf('assets/report.pdf', '데이터 분석을 통한 문제 해결.pdf');
+    const fp = await safe(getPdf('assets/prompt.pdf', '단계별 AI 활용 의도.pdf'));
+    await addToLibrary(fr);
+    if (fp) { const bk = await addToLibrary(fp); if (!bk.named) { bk.title = '작업 과정과 AI 활용 의도'; bk.named = true; await DB.put('books', bk); } }
+    const f = fp && location.hash === '#prompt' ? fp : fr;
+    await openBookFromBlob(f, f.name);
+  }
   catch (e) { console.error(e); toast('보고서를 불러오지 못했습니다. 새로고침해 주세요.'); }
   $('#fileIn').value = '';
   window.__reader = { S, openFiles, goTo, doSearch, openDict, layout, setMode };
