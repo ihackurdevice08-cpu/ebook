@@ -4,31 +4,62 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>데이터 분석을 통한 문제 해결</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230B3A6F%27/%3E%3Crect x=%277%27 y=%2717%27 width=%275%27 height=%278%27 fill=%27%23fff%27/%3E%3Crect x=%2713.5%27 y=%2712%27 width=%275%27 height=%2713%27 fill=%27%23fff%27/%3E%3Crect x=%2720%27 y=%277%27 width=%275%27 height=%2718%27 fill=%27%23fff%27/%3E%3C/svg%3E">
+<meta name="description" content="물량 예측으로 프로모션 기간 출고율을 지키는 방법. 보고서, 모션이펙트(영상), 작업 과정을 한곳에 담았습니다.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="데이터 분석을 통한 문제 해결">
+<meta property="og:description" content="물량 예측으로 프로모션 기간 출고율을 지키는 방법. 보고서, 모션이펙트(영상), 작업 과정을 한곳에 담았습니다.">
+<meta property="og:image" content="https://ebook-nine-omega.vercel.app/assets/poster.jpg">
+<meta name="theme-color" content="#0B3A6F">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
-:root{--ink:#1D1D1F;--menu:#3C3C43;--sub:#9D9DA0;--line:#E5E5EA;--navy:#0B3A6F}
+:root{--ink:#1D1D1F;--menu:#3C3C43;--sub:#6B6B70;--line:#E5E5EA;--navy:#0B3A6F;--tint:#F4F6FA;--ease:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
 body{font-family:Pretendard,"Noto Sans KR","Noto Sans CJK KR",Helvetica,sans-serif;color:var(--ink);letter-spacing:-0.32px;background:#fff;display:flex;flex-direction:column;min-height:100vh}
-header{height:61px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 80px}
+header{height:61px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 80px;flex:none}
 .name{font-size:16px;font-weight:700;color:var(--ink);text-decoration:none;white-space:nowrap}
 nav{display:flex;margin-left:56px;height:100%}
 nav a{display:flex;align-items:center;height:100%;padding:0 20px;font-size:14px;font-weight:600;color:var(--menu);text-decoration:none;position:relative}
 nav a.on{color:var(--ink)}
 nav a.on::after{content:"";position:absolute;left:20px;right:20px;bottom:-1px;height:2px;background:var(--navy)}
 .bgm{margin-left:auto;font:600 14px Pretendard,"Noto Sans KR","Noto Sans CJK KR",sans-serif;color:var(--menu);background:none;border:1px solid var(--line);height:32px;padding:0 14px;cursor:pointer}
-main{flex:1;display:flex;align-items:center;gap:72px;padding:0 80px}
-.txt{flex:0 0 560px;padding-bottom:0}
-.img{flex:1;min-width:0;height:520px}
-.img svg{display:block;width:100%;height:100%;font-family:inherit;letter-spacing:-0.3px}
-.img img{display:block;width:100%;height:100%;object-fit:cover}
-h1{font-size:44px;line-height:1.35;font-weight:700;letter-spacing:-1px}
-.st,.ar{opacity:0;animation:in .45s cubic-bezier(.2,.7,.2,1) forwards}
-.st{transform:translateY(14px);animation-delay:calc(.1s + var(--i)*.11s)}
-.ar{animation-name:fade;animation-delay:calc(.1s + var(--i)*.11s + .15s)}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:40px;padding:40px 80px 48px;position:relative}
+.hero{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:40px}
+.hero::before{content:"";position:absolute;right:-20px;top:-24px;width:420px;height:150px;background-image:radial-gradient(var(--navy) 1.2px,transparent 1.4px);background-size:18px 18px;opacity:.16;-webkit-mask-image:linear-gradient(270deg,#000,transparent 85%);mask-image:linear-gradient(270deg,#000,transparent 85%);pointer-events:none}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--navy);margin-bottom:16px}
+.eyebrow::before{content:"";width:24px;height:2px;background:var(--navy)}
+h1{font-size:44px;line-height:1.35;font-weight:700;letter-spacing:-1px;position:relative}
+.meta{font-size:14px;color:var(--sub);text-align:right;line-height:1.7;position:relative;white-space:nowrap}
+.meta b{color:var(--ink);font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.card{display:flex;flex-direction:column;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;position:relative;transition:transform .3s var(--ease),box-shadow .3s var(--ease),border-color .3s var(--ease)}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--navy);transform:scaleX(0);transform-origin:left;transition:transform .4s var(--ease);z-index:2}
+.card:hover,.card:focus-visible{transform:translateY(-6px);box-shadow:0 18px 40px -16px rgba(11,58,111,.28);border-color:#D3DAE6;outline:none}
+.card:hover::before,.card:focus-visible::before{transform:none}
+.th{height:264px;background:var(--tint);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.th.rep img{height:86%;width:auto;box-shadow:0 10px 28px -8px rgba(11,58,111,.35),0 0 0 1px rgba(0,0,0,.06);transition:transform .5s var(--ease)}
+.th.vid video,.th.vid img{width:100%;height:100%;object-fit:contain;display:block;background:#fff}
+.th.vid .dur{position:absolute;right:12px;bottom:12px;font-size:12px;font-weight:600;color:#fff;background:rgba(11,58,111,.88);padding:3px 9px;border-radius:99px}
+.th.vid .play{position:absolute;left:14px;bottom:12px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.94);display:flex;align-items:center;justify-content:center}
+.th.vid .play::after{content:"";margin-left:3px;border-left:9px solid var(--navy);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.th.proc{flex-direction:column;gap:22px}
+.steps{display:flex;gap:10px;align-items:center}
+.steps img{width:48px;height:48px;display:block;transition:transform .4s var(--ease)}
+.steps i{width:12px;height:2px;background:var(--navy);opacity:.35;display:block}
+.card:hover .steps img:nth-of-type(odd){transform:translateY(-4px)}
+.card:hover .steps img:nth-of-type(even){transform:translateY(4px)}
+.card:hover .th.rep img{transform:scale(1.03)}
+.cap{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:20px 24px 22px}
+.no{font-size:12px;font-weight:700;color:var(--navy);letter-spacing:.2px;margin-bottom:6px}
+.cap h2{word-break:keep-all;font-size:21px;font-weight:700;letter-spacing:-.5px;line-height:1.3}
+.cap p{font-size:14px;color:var(--sub);margin-top:6px}
+.go{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--navy);font-size:16px;transition:background .25s,color .25s,border-color .25s}
+.card:hover .go{background:var(--navy);color:#fff;border-color:var(--navy)}
+.st{opacity:0;transform:translateY(14px);animation:in .5s var(--ease) forwards;animation-delay:calc(.08s + var(--i)*.11s)}
 @keyframes in{to{opacity:1;transform:none}}
-@keyframes fade{to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.st,.ar{animation:none;opacity:1;transform:none}}
+@media (max-width:1100px){.steps img{width:36px;height:36px}.steps{gap:6px}.steps i{width:8px}header{padding:0 24px}nav{margin-left:16px}nav a{padding:0 12px}main{padding:32px 24px 40px}.cards{grid-template-columns:1fr}.hero{flex-direction:column;align-items:flex-start}.meta{text-align:left;white-space:normal}h1{font-size:32px}.th{height:240px}.name{display:none}}
+@media (prefers-reduced-motion:reduce){.st{animation:none;opacity:1;transform:none}.card,.card::before,.steps img,.th.rep img{transition:none}}
+@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.25s}nav a{transition:color .2s}nav a:hover{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -43,11 +74,35 @@ h1{font-size:44px;line-height:1.35;font-weight:700;letter-spacing:-1px}
   <button class="bgm" type="button">BGM 끄기</button>
 </header>
 <main>
-  <section class="txt">
-    <h1>물량 예측을 통한<br>프로모션 출고율 감소 해결</h1>
+  <section class="hero st" style="--i:0">
+    <div><div class="eyebrow">AI 스마트 워크 기말과제 · 쿠팡</div><h1>물량 예측을 통한<br>프로모션 출고율 감소 해결</h1></div>
+    <div class="meta">한림대학교 경영학과<br><b>임상우</b> · 20223029</div>
   </section>
-  <div class="img"><svg viewBox="0 0 648 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="작업 순서"><g class="st" style="--i:0"><image href="assets/i1.png" x="20" y="24.0" width="52" height="52"/><text x="100" y="31.0" font-size="13" font-weight="600" fill="#0B3A6F">01</text><text x="100" y="58.0" font-size="23" font-weight="700" fill="#1D1D1F">문제 선정</text><text x="100" y="82.0" font-size="15" fill="#6B6B70">풀필먼트센터 인력 수요 예측·배치 문제를 골랐습니다</text></g><g class="ar" style="--i:0"><line x1="46.0" y1="80.0" x2="46.0" y2="118.0" stroke="#0B3A6F" stroke-width="1.5"/><path d="M41.0 117.0 L46.0 124.0 L51.0 117.0" fill="none" stroke="#0B3A6F" stroke-width="1.5"/><line x1="100" y1="110.0" x2="648" y2="110.0" stroke="#E5E5EA"/></g><g class="st" style="--i:1"><image href="assets/i2.png" x="20" y="128.0" width="52" height="52"/><text x="100" y="135.0" font-size="13" font-weight="600" fill="#0B3A6F">02</text><text x="100" y="162.0" font-size="23" font-weight="700" fill="#1D1D1F">방법 결정</text><text x="100" y="186.0" font-size="15" fill="#6B6B70">분석 방법을 직접 골라 코드로 구현했습니다</text></g><g class="ar" style="--i:1"><line x1="46.0" y1="184.0" x2="46.0" y2="222.0" stroke="#0B3A6F" stroke-width="1.5"/><path d="M41.0 221.0 L46.0 228.0 L51.0 221.0" fill="none" stroke="#0B3A6F" stroke-width="1.5"/><line x1="100" y1="214.0" x2="648" y2="214.0" stroke="#E5E5EA"/></g><g class="st" style="--i:2"><image href="assets/i3.png" x="20" y="232.0" width="52" height="52"/><text x="100" y="239.0" font-size="13" font-weight="600" fill="#0B3A6F">03</text><text x="100" y="266.0" font-size="23" font-weight="700" fill="#1D1D1F">분석 실행·보완</text><text x="100" y="290.0" font-size="15" fill="#6B6B70">약한 근거는 직접 실행해 보강했습니다</text></g><g class="ar" style="--i:2"><line x1="46.0" y1="288.0" x2="46.0" y2="326.0" stroke="#0B3A6F" stroke-width="1.5"/><path d="M41.0 325.0 L46.0 332.0 L51.0 325.0" fill="none" stroke="#0B3A6F" stroke-width="1.5"/><line x1="100" y1="318.0" x2="648" y2="318.0" stroke="#E5E5EA"/></g><g class="st" style="--i:3"><image href="assets/i4.png" x="20" y="336.0" width="52" height="52"/><text x="100" y="343.0" font-size="13" font-weight="600" fill="#0B3A6F">04</text><text x="100" y="370.0" font-size="23" font-weight="700" fill="#1D1D1F">보고서 작성·수정</text><text x="100" y="394.0" font-size="15" fill="#6B6B70">읽는 사람이 이해하도록 구성과 모션이펙트(영상)을 직접 다듬었습니다</text></g><g class="ar" style="--i:3"><line x1="46.0" y1="392.0" x2="46.0" y2="430.0" stroke="#0B3A6F" stroke-width="1.5"/><path d="M41.0 429.0 L46.0 436.0 L51.0 429.0" fill="none" stroke="#0B3A6F" stroke-width="1.5"/><line x1="100" y1="422.0" x2="648" y2="422.0" stroke="#E5E5EA"/></g><g class="st" style="--i:4"><image href="assets/i5.png" x="20" y="440.0" width="52" height="52"/><text x="100" y="447.0" font-size="13" font-weight="600" fill="#0B3A6F">05</text><text x="100" y="474.0" font-size="23" font-weight="700" fill="#1D1D1F">교차 검증·반영</text><text x="100" y="498.0" font-size="15" fill="#6B6B70">다른 AI로 수치를 다시 계산해 검증했습니다</text></g></svg></div>
+  <section class="cards">
+    <a class="card st" style="--i:1" href="report.html">
+      <div class="th rep"><img src="assets/cover-report.jpg" alt="보고서 표지"></div>
+      <div class="cap"><div><div class="no">01 · 보고서</div><h2>데이터 분석을 통한 문제 해결</h2><p>인건비 1.8% 증가로 출고율 99%를 지킵니다</p></div><span class="go">→</span></div>
+    </a>
+    <a class="card st" style="--i:2" href="video.html">
+      <div class="th vid"><video muted loop playsinline preload="metadata" poster="assets/preview.jpg" src="assets/preview.mp4"></video><span class="play"></span><span class="dur">2:18</span></div>
+      <div class="cap"><div><div class="no">02 · 모션이펙트(영상)</div><h2>한 번에 이해하는 설명 영상</h2><p>약 2분 18초 · 소리 포함</p></div><span class="go">→</span></div>
+    </a>
+    <a class="card st" style="--i:3" href="process.html">
+      <div class="th proc"><div class="steps"><img src="assets/i1.png" alt=""><i></i><img src="assets/i2.png" alt=""><i></i><img src="assets/i3.png" alt=""><i></i><img src="assets/i4.png" alt=""><i></i><img src="assets/i5.png" alt=""></div></div>
+      <div class="cap"><div><div class="no">03 · 작업 과정</div><h2>5단계로 완성한 과정</h2><p>직접 판단하고 고친 부분이 단계마다 이어집니다</p></div><span class="go">→</span></div>
+    </a>
+  </section>
 </main>
 <script src="site.js"></script>
+<script>
+(function(){
+  var v=document.querySelector('.th.vid video'),c=v&&v.closest('.card');if(!v)return;
+  if(window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  function go(){var p=v.play();if(p&&p.catch)p.catch(function(){})}
+  c.addEventListener('mouseenter',go);c.addEventListener('focus',go);
+  c.addEventListener('mouseleave',function(){v.pause();v.currentTime=0});
+  if(matchMedia('(hover:none)').matches)go();
+})();
+</script>
 </body>
 </html>

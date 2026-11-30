@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>PDF 리더</title>
+<title>보고서 · 데이터 분석을 통한 문제 해결</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230B3A6F%27/%3E%3Crect x=%277%27 y=%2717%27 width=%275%27 height=%278%27 fill=%27%23fff%27/%3E%3Crect x=%2713.5%27 y=%2712%27 width=%275%27 height=%2713%27 fill=%27%23fff%27/%3E%3Crect x=%2720%27 y=%277%27 width=%275%27 height=%2718%27 fill=%27%23fff%27/%3E%3C/svg%3E">
+<meta name="description" content="물량 예측으로 프로모션 기간 출고율을 지키는 방법. 보고서, 모션이펙트(영상), 작업 과정을 한곳에 담았습니다.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="보고서 · 데이터 분석을 통한 문제 해결">
+<meta property="og:description" content="물량 예측으로 프로모션 기간 출고율을 지키는 방법. 보고서, 모션이펙트(영상), 작업 과정을 한곳에 담았습니다.">
+<meta property="og:image" content="https://ebook-nine-omega.vercel.app/assets/poster.jpg">
+<meta name="theme-color" content="#0B3A6F">
 <style>
 :root{
   --a1:#0B3A6F; --a2:#2A5CAA; --a3:#E6EDF8; --a4:#C9D6EE;
@@ -275,11 +282,12 @@ body{letter-spacing:-0.3px}
 #lImp{display:none!important}
 #lAdd{transition:transform .15s,outline-color .15s;outline:2px dashed transparent;outline-offset:3px}
 #lAdd.drag{outline-color:#fff;transform:scale(1.05)}
+@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.25s}
 </style>
 </head>
 <body data-pal="navy">
 <div id="app" data-ui="light" data-page="white" data-pal="navy">
-  <div class="site-h"><a class="name" href="index.html">데이터 분석을 통한 문제 해결</a><nav><a href="index.html">홈</a><a class="on" href="report.html">보고서</a><a href="video.html">모션이펙트(영상)</a><a href="process.html">작업 과정</a></nav><button class="bgm" type="button" id="bgm">BGM 끄기</button></div>
+  <div class="site-h"><a class="name" href="index.html">데이터 분석을 통한 문제 해결</a><nav><a href="index.html">홈</a><a class="on" href="report.html">보고서</a><a href="video.html">모션이펙트(영상)</a><a href="process.html">작업 과정</a></nav></div>
   <header id="top">
     <button class="tb" id="bSide" title="사이드바 (S)" aria-label="사이드바"><svg class="i"><use href="#i-menu"/></svg></button>
     <button class="tb" id="bLib" title="책꽂이" aria-label="책꽂이"><svg class="i"><use href="#i-library"/></svg></button>
@@ -1148,7 +1156,7 @@ let libTab = 'all', libQ = '';
 async function renderLib() {
   S.lib = ((await safe(DB.all('books'))) || []).sort((a, b) => (b.lastRead || b.added || 0) - (a.lastRead || a.added || 0));
   const lib = $('#lib');
-  lib.innerHTML = `<div id="libHero"><h1>내 책꽂이</h1><p>보고서와 작업 과정 문서를 꽂아 두었습니다. 마지막으로 읽던 쪽부터 이어서 읽을 수 있고, 북마크와 메모는 이 브라우저에 저장됩니다.</p>
+  lib.innerHTML = `<div id="libHero"><h1>내 책꽂이</h1><p>보고서와 작업 과정 문서가 꽂혀 있습니다. 마지막으로 읽던 쪽부터 이어 읽을 수 있고, 북마크와 메모는 이 브라우저에 저장됩니다.</p>
   <div id="libBar"><button class="pill" id="lAdd" title="눌러서 PDF를 고르거나, 파일을 끌어다 놓으세요">${ic('plus')}PDF 추가 · 끌어다 놓기</button><input id="libQ" placeholder="책 이름 검색" value="${esc(libQ)}" aria-label="책 검색"><button class="pill" id="lImp" style="background:rgba(255,255,255,.2);color:#fff;box-shadow:none">${ic('upload')}백업 불러오기</button></div></div>
   <div id="libTabs">${[['all', '전체'], ['ing', '읽는 중'], ['done', '완독'], ['fav', '즐겨찾기']].map(([k, t]) => `<button data-t="${k}" class="${libTab === k ? 'on' : ''}">${t}</button>`).join('')}</div>
   <div id="shelf"></div>`;
@@ -1235,7 +1243,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) flush
     const fr = await getPdf('assets/report.pdf', '데이터 분석을 통한 문제 해결.pdf');
     const fp = await safe(getPdf('assets/prompt.pdf', '단계별 AI 활용 의도.pdf'));
     if (fp) { const bk = await addToLibrary(fp); if (!bk.named) { bk.title = '작업 과정과 AI 활용 의도'; bk.named = true; await DB.put('books', bk); } }
-    await addToLibrary(fr);
+    { const br = await addToLibrary(fr); if (!br.named) { br.title='데이터 분석을 통한 문제 해결'; br.named=true; await DB.put('books',br); } }
     if (fp && location.hash === '#prompt') await openBookFromBlob(fp, fp.name); /* 작업 과정 페이지의 전체 보기 링크는 문서를 바로 연다 */
     else { await renderLib(); $('#lib').classList.remove('hide'); $('#loading').classList.add('hide'); } /* 보고서 탭은 책꽂이부터 보여 준다 */
   }
