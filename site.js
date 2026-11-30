@@ -1,10 +1,17 @@
 /* 공통: BGM 끄기/켜기 버튼. 영상 재생 시 자동 정지 */
 (function(){
   var btn=document.querySelector('.bgm');if(!btn)return;
-  var a=new Audio('assets/bgm.mp3');a.loop=true;a.volume=.3;
+  var a=new Audio('assets/bgm.mp3');a.loop=true;btn.bgmAudio=a;
+  var vol=.55;try{var sv=parseFloat(localStorage.getItem('bgmVol'));if(sv>=0&&sv<=1)vol=sv}catch(e){}
+  a.volume=vol;
+  var wrap=document.createElement('span');wrap.className='bgmw';btn.parentNode.insertBefore(wrap,btn);
+  var sl=document.createElement('input');sl.type='range';sl.className='bgmv';sl.min=0;sl.max=1;sl.step=.05;sl.value=vol;sl.setAttribute('aria-label','배경음악 음량');
+  function paint(){sl.style.setProperty('--p',(sl.value*100)+'%');sl.title='음량 '+Math.round(sl.value*100)+'%'}
+  sl.addEventListener('input',function(){a.volume=+sl.value;paint();try{localStorage.setItem('bgmVol',sl.value)}catch(e){}});
+  paint();wrap.appendChild(sl);wrap.appendChild(btn);
   var on=false;
   try{on=sessionStorage.getItem('bgm')==='on'}catch(e){}
-  function label(){btn.textContent=(on&&!a.paused)?'BGM 끄기':'BGM 켜기'}
+  function label(){var p=on&&!a.paused;btn.textContent=p?'BGM 끄기':'BGM 켜기';wrap.classList.toggle('playing',p);btn.setAttribute('aria-pressed',p)}
   function set(v){on=v;try{sessionStorage.setItem('bgm',v?'on':'off')}catch(e){}
     if(v){var p=a.play();if(p&&p.catch)p.catch(function(){})}else a.pause();label()}
   btn.addEventListener('click',function(){set(!(on&&!a.paused))});

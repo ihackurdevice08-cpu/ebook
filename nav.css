@@ -15,3 +15,13 @@ header::after,.site-h::after{content:"";position:absolute;left:0;right:0;bottom:
 header .name,.site-h .name{transition:color .25s,letter-spacing .35s cubic-bezier(.2,.7,.2,1)}
 header .name:hover,.site-h .name:hover{color:#1B4BB0;letter-spacing:.2px}
 @media(prefers-reduced-motion:reduce){.nv-ind,header::after,.site-h::after{animation:none}.nv-ind,.nv-pill{transition:none}header nav a:hover,.site-h nav a:hover{transform:none}}
+
+/* 배경음악 음량 */
+.bgmw{margin-left:auto;display:flex;align-items:center;gap:0}
+.bgmw .bgm{margin-left:0!important}
+.bgmv{-webkit-appearance:none;appearance:none;width:0;height:4px;margin:0;padding:0;border-radius:99px;background:linear-gradient(90deg,#1B4BB0 var(--p,55%),#E0D6C3 var(--p,55%));opacity:0;outline:none;cursor:pointer;transition:width .45s cubic-bezier(.2,.7,.2,1),margin .45s cubic-bezier(.2,.7,.2,1),opacity .3s}
+.bgmw.playing .bgmv,.bgmw:hover .bgmv,.bgmv:focus-visible{width:92px;margin-right:12px;opacity:1}
+.bgmv::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #1B4BB0;box-shadow:0 2px 6px -1px rgba(27,75,176,.5)}
+.bgmv::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #1B4BB0}
+@media(max-width:800px){header .bgmw{order:2;margin-left:12px}header .bgmw .bgm{order:0;margin-left:0}.bgmw.playing .bgmv,.bgmw:hover .bgmv{width:64px;margin-right:8px}}
+.bgmw .bgm{border-radius:99px!important}
