@@ -639,8 +639,8 @@ function layout(anim) {
     const nums = spreadNums(S.cur);
     if (nums.length === 2) sp.classList.add('two');
     nums.forEach(n => { const po = newPage(n); S.pages.push(po); sp.appendChild(po.wrap); });
-    /* 두 쪽 보기에서 표지나 마지막 쪽이 혼자 남으면 왼쪽에 두고 오른쪽은 빈 흰 쪽으로 채움 */
-    if (S.mode === 'double' && nums.length === 1 && S.N > 1) { const bl = document.createElement('div'); bl.className = 'page blank'; bl.setAttribute('aria-hidden', 'true'); S.pages[0].blank = bl; sizeWrap(S.pages[0]); sp.appendChild(bl); }
+    /* 두 쪽 보기에서 마지막 쪽이 혼자 남으면 왼쪽에 두고 오른쪽은 빈 흰 쪽으로 채움 */
+    if (S.mode === 'double' && nums.length === 1 && nums[0] > 1 && nums[0] === S.N) { const bl = document.createElement('div'); bl.className = 'page blank'; bl.setAttribute('aria-hidden', 'true'); S.pages[0].blank = bl; sizeWrap(S.pages[0]); sp.appendChild(bl); }
     pagesEl.appendChild(sp);
     S.cur = nums[0];
     S.pages.forEach(renderPage);
