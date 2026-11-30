@@ -110,6 +110,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;str
 .spread{display:flex;justify-content:center}
 .page{position:relative;background:#fff;margin:0 auto 14px;box-shadow:0 2px 6px rgba(27,24,20,.12),0 12px 28px rgba(27,24,20,.14);flex:none}
 .spread .page{margin:0;box-shadow:none}
+.spread .page.blank{pointer-events:none}
 .spread.double .page:first-child{box-shadow:inset -10px 0 12px -10px rgba(0,0,0,.18)}
 .spread.double .page:last-child{box-shadow:inset 10px 0 12px -10px rgba(0,0,0,.18)}
 .page canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -605,7 +606,7 @@ function computeScale() {
   S.scale = clamp(S.scale, .2, 6);
   $('#zoomTxt').textContent = Math.round(S.scale * 100) + '%';
 }
-function sizeWrap(po) { const [w, h] = pageDims(po.num); po.wrap.style.width = w * S.scale + 'px'; po.wrap.style.height = h * S.scale + 'px'; po.wrap.style.setProperty('--scale-factor', S.scale); }
+function sizeWrap(po) { const [w, h] = pageDims(po.num); po.wrap.style.width = w * S.scale + 'px'; po.wrap.style.height = h * S.scale + 'px'; if (po.blank) { po.blank.style.width = po.wrap.style.width; po.blank.style.height = po.wrap.style.height; } po.wrap.style.setProperty('--scale-factor', S.scale); }
 function newPage(n) {
   const wrap = document.createElement('div'); wrap.className = 'page'; wrap.dataset.p = n;
   wrap.innerHTML = '<canvas></canvas><div class="layer hlLayer"></div><div class="layer srLayer"></div><div class="textLayer"></div><div class="tz tl" data-d="-1" title="이전 쪽"></div><div class="tz tr" data-d="1" title="다음 쪽"></div>';
@@ -638,6 +639,8 @@ function layout(anim) {
     const nums = spreadNums(S.cur);
     if (nums.length === 2) sp.classList.add('two');
     nums.forEach(n => { const po = newPage(n); S.pages.push(po); sp.appendChild(po.wrap); });
+    /* 양면 보기에서 마지막 쪽이 혼자 남으면 왼쪽에 두고 오른쪽은 빈 흰 쪽으로 채움 */
+    if (S.mode === 'double' && nums.length === 1 && nums[0] > 1 && nums[0] === S.N) { const bl = document.createElement('div'); bl.className = 'page blank'; bl.setAttribute('aria-hidden', 'true'); S.pages[0].blank = bl; sizeWrap(S.pages[0]); sp.appendChild(bl); }
     pagesEl.appendChild(sp);
     S.cur = nums[0];
     S.pages.forEach(renderPage);
