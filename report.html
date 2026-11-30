@@ -309,6 +309,7 @@ body::after{content:"";position:fixed;inset:0;z-index:300;pointer-events:none;op
 #lAdd.drag{outline-color:#fff;transform:scale(1.05)}
 @view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.25s}
 </style>
+<link rel="stylesheet" href="nav.css">
 </head>
 <body data-pal="navy">
 <div id="app" data-ui="light" data-page="white" data-pal="navy">
@@ -1283,5 +1284,6 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) flush
 })();
 
 </script>
+<script src="nav.js"></script>
 </body>
 </html>
