@@ -500,7 +500,7 @@ let saveT = 0;
 async function loadSettings() {
   let s = (await safe(DB.get('kv', 'settings'))) || {};
   if (s.v !== 3) { s = Object.assign({}, s, { mode: undefined, cover: false, v: 3 }); } /* 이전 버전에서 저장된 보기 방식은 새 기본값(두 쪽 펼침)으로 초기화 */
-  Object.assign(S, { mode: s.mode || (innerWidth > 560 ? 'double' : 'single'), fit: s.fit || 'page', zoom: s.zoom || 1, cover: s.cover ?? true, dbl: s.dbl ?? true, page: s.page || 'white', pal: s.pal || 'navy', ui: s.ui || 'light', lastColor: s.lastColor || 'y', turn: s.turn || 'page', side: s.side ?? (innerWidth > 820) });
+  Object.assign(S, { mode: s.mode || (innerWidth > 560 ? 'double' : 'single'), fit: s.fit || 'page', zoom: s.zoom || 1, cover: true, dbl: s.dbl ?? true, page: s.page || 'white', pal: s.pal || 'navy', ui: s.ui || 'light', lastColor: s.lastColor || 'y', turn: s.turn || 'page', side: s.side ?? (innerWidth > 820) });
   S.words = (await safe(DB.get('kv', 'words'))) || [];
   applyTheme();
   $('#side').classList.toggle('closed', !S.side);
@@ -639,8 +639,8 @@ function layout(anim) {
     const nums = spreadNums(S.cur);
     if (nums.length === 2) sp.classList.add('two');
     nums.forEach(n => { const po = newPage(n); S.pages.push(po); sp.appendChild(po.wrap); });
-    /* 양면 보기에서 마지막 쪽이 혼자 남으면 왼쪽에 두고 오른쪽은 빈 흰 쪽으로 채움 */
-    if (S.mode === 'double' && nums.length === 1 && nums[0] > 1 && nums[0] === S.N) { const bl = document.createElement('div'); bl.className = 'page blank'; bl.setAttribute('aria-hidden', 'true'); S.pages[0].blank = bl; sizeWrap(S.pages[0]); sp.appendChild(bl); }
+    /* 두 쪽 보기에서 표지나 마지막 쪽이 혼자 남으면 왼쪽에 두고 오른쪽은 빈 흰 쪽으로 채움 */
+    if (S.mode === 'double' && nums.length === 1 && S.N > 1) { const bl = document.createElement('div'); bl.className = 'page blank'; bl.setAttribute('aria-hidden', 'true'); S.pages[0].blank = bl; sizeWrap(S.pages[0]); sp.appendChild(bl); }
     pagesEl.appendChild(sp);
     S.cur = nums[0];
     S.pages.forEach(renderPage);
@@ -1154,7 +1154,6 @@ $('#jsonIn').onchange = e => { if (e.target.files[0]) importJson(e.target.files[
 function updateMenu() {
   const m = $('#menu'); const chip = (on, a, t) => `<button class="chip ${on ? 'on' : ''}" ${a}>${t}</button>`;
   m.innerHTML = `<h4>보기 방식</h4><div class="row">${chip(S.mode === 'scroll', 'data-mode="scroll"', '연속 스크롤')}${chip(S.mode === 'single', 'data-mode="single"', '한 쪽')}${chip(S.mode === 'double', 'data-mode="double"', '두 쪽')}</div>
-  <label class="chk"><input type="checkbox" id="mCover" ${S.cover ? 'checked' : ''}> 두 쪽 보기에서 표지 단독</label>
   <h4>책장 넘김</h4><div class="row">${chip(S.turn === 'page', 'data-turn="page"', '책장 넘김')}${chip(S.turn === 'slide', 'data-turn="slide"', '슬라이드')}${chip(S.turn === 'none', 'data-turn="none"', '없음')}</div>
   <h4>크기</h4><div class="row">${chip(S.fit === 'width', 'data-fit="width"', '너비 맞춤')}${chip(S.fit === 'page', 'data-fit="page"', '쪽 맞춤')}${chip(S.fit === 'custom' && Math.abs(S.zoom - 1) < .01, 'data-zoom="1"', '100%')}${chip(false, 'data-rot', `${ic('rotate')}회전`)}</div>
   <h4>쪽 색</h4><div class="row">${chip(S.page === 'white', 'data-pg="white"', '흰색')}${chip(S.page === 'sepia', 'data-pg="sepia"', '세피아')}${chip(S.page === 'dark', 'data-pg="dark"', '어둡게')}</div>
