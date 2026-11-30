@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#FAF7F0">
 <style>
 :root{
-  --a1:#7A1F2B; --a2:#9B2D3B; --a3:#F6ECE8; --a4:#E8D5D0;
+  --a1:#2563D6; --a2:#3B82F0; --a3:#EAF1FD; --a4:#D3E3FB;
   --ink:#1B1814; --muted:#6B6052; --line:#E6DECF; --panel:#FFFDF9; --bg:#FAF7F0; --chrome:#FDFBF6;
   --shadow:0 1px 2px rgba(27,24,20,.08),0 8px 24px rgba(27,24,20,.10);
   --font:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
@@ -37,7 +37,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;str
 /* 상단바 */
 #app{display:flex;flex-direction:column;height:100%}
 #top{height:52px;flex:none;display:flex;align-items:center;gap:6px;padding:0 12px;color:#fff;
-  background:linear-gradient(100deg,var(--a1) 0%,var(--a2) 100%);box-shadow:0 2px 12px rgba(94,21,33,.25);position:relative;z-index:30}
+  background:linear-gradient(100deg,var(--a1) 0%,var(--a2) 100%);box-shadow:0 2px 12px rgba(27,75,176,.25);position:relative;z-index:30}
 .tb{height:34px;min-width:34px;padding:0 9px;border-radius:17px;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#fff;transition:background .15s}
 .tb:hover{background:rgba(255,255,255,.18)}
 .tb.on{background:#fff;color:var(--a1)}
@@ -192,7 +192,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;str
 .err{color:var(--muted);font-size:13px;line-height:1.6;background:var(--a3);border-radius:10px;padding:10px 12px}
 /* 책꽂이 */
 #lib{position:absolute;inset:0;z-index:50;overflow:auto;background:var(--bg)}
-#libHero{padding:36px 6vw 64px;color:#fff;background:linear-gradient(120deg,var(--a1) 0%,var(--a2) 60%,#C4616D 130%);position:relative}
+#libHero{padding:36px 6vw 64px;color:#fff;background:linear-gradient(120deg,var(--a1) 0%,var(--a2) 60%,#7FB0F5 130%);position:relative}
 #libHero h1{margin:0;font-size:30px;letter-spacing:-.5px}
 #libHero p{margin:8px 0 0;opacity:.85;font-size:14px}
 #libBar{display:flex;gap:8px;align-items:center;margin-top:22px;flex-wrap:wrap}
@@ -263,19 +263,19 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;str
 
 /* ---- 사이트 테마 ---- */
 @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css");
-:root{--font:Pretendard,"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;--bg:#FAF7F0;--chrome:#FDFBF6;--line:#E6DECF;--a2:#9B2D3B;--muted:#6B6052}
+:root{--font:Pretendard,"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;--bg:#FAF7F0;--chrome:#FDFBF6;--line:#E6DECF;--a2:#3B82F0;--muted:#6B6052}
 body{letter-spacing:-0.3px}
 .site-h{height:61px;flex:none;border-bottom:1px solid #E6DECF;display:flex;align-items:center;padding:0 80px;background:rgba(250,247,240,.8);backdrop-filter:blur(14px);position:relative;z-index:40}
 .site-h .name{font-size:16px;font-weight:700;color:#1B1814;text-decoration:none;white-space:nowrap}
 .site-h nav{display:flex;margin-left:56px;height:100%}
 .site-h nav a{display:flex;align-items:center;height:100%;padding:0 20px;font-size:14px;font-weight:600;color:#4A4238;text-decoration:none;position:relative}
 .site-h nav a.on{color:#1B1814}
-.site-h nav a.on::after{content:"";position:absolute;left:20px;right:20px;bottom:-1px;height:2px;background:#9B2D3B}
+.site-h nav a.on::after{content:"";position:absolute;left:20px;right:20px;bottom:-1px;height:2px;background:#3B82F0}
 .site-h .bgm{margin-left:auto;font:600 14px var(--font);color:#4A4238;background:none;border:1px solid #E6DECF;height:32px;padding:0 14px;cursor:pointer;border-radius:0}
 #top{background:#FDFBF6;color:var(--ink);box-shadow:none;border-bottom:1px solid var(--line);height:46px;padding:0 16px}
 #top .tb{color:var(--ink);border-radius:0}
 #top .tb:hover{background:#F3EEE3}
-#top .tb.on{background:#7A1F2B;color:#fff}
+#top .tb.on{background:#2563D6;color:#fff}
 #top .sep{background:var(--line)}
 #top #pageIn{border:1px solid var(--line);border-radius:0;background:#FFFDF9;color:var(--ink);height:30px}
 
@@ -284,7 +284,7 @@ body{letter-spacing:-0.3px}
 #libHero{overflow:hidden;isolation:isolate}
 #libHero::before,#libHero::after{content:"";position:absolute;border-radius:50%;filter:blur(40px);z-index:-1;pointer-events:none}
 #libHero::before{width:520px;height:520px;right:-120px;top:-220px;background:radial-gradient(circle,rgba(255,214,200,.45),transparent 68%);animation:orb 16s ease-in-out infinite alternate}
-#libHero::after{width:420px;height:420px;left:18%;bottom:-260px;background:radial-gradient(circle,rgba(94,21,33,.55),transparent 70%);animation:orb 20s ease-in-out infinite alternate-reverse}
+#libHero::after{width:420px;height:420px;left:18%;bottom:-260px;background:radial-gradient(circle,rgba(27,75,176,.55),transparent 70%);animation:orb 20s ease-in-out infinite alternate-reverse}
 @keyframes orb{to{transform:translate(-60px,40px) scale(1.12)}}
 #libHero h1{font-size:44px;font-weight:800;letter-spacing:-1.6px;animation:rise .9s var(--ease,cubic-bezier(.2,.7,.2,1)) both}
 #libHero p{animation:rise .9s .12s var(--ease,cubic-bezier(.2,.7,.2,1)) both}
@@ -1154,7 +1154,7 @@ function updateMenu() {
   <h4>크기</h4><div class="row">${chip(S.fit === 'width', 'data-fit="width"', '너비 맞춤')}${chip(S.fit === 'page', 'data-fit="page"', '쪽 맞춤')}${chip(S.fit === 'custom' && Math.abs(S.zoom - 1) < .01, 'data-zoom="1"', '100%')}${chip(false, 'data-rot', `${ic('rotate')}회전`)}</div>
   <h4>쪽 색</h4><div class="row">${chip(S.page === 'white', 'data-pg="white"', '흰색')}${chip(S.page === 'sepia', 'data-pg="sepia"', '세피아')}${chip(S.page === 'dark', 'data-pg="dark"', '어둡게')}</div>
   <h4>화면 테마</h4><div class="row">${chip(S.ui === 'light', 'data-ui="light"', '밝게')}${chip(S.ui === 'dark', 'data-ui="dark"', '어둡게')}</div>
-  <h4>색상</h4><div class="row">${[['navy', '#7A1F2B'], ['indigo', '#312E81'], ['forest', '#14532D'], ['burgundy', '#7F1D2D'], ['teal', '#0F4C5C']].map(([k, c]) => `<button class="sw ${S.pal === k ? 'on' : ''}" data-pal="${k}" style="background:${c}" title="${k}" aria-label="색상 ${k}"></button>`).join('')}</div>
+  <h4>색상</h4><div class="row">${[['navy', '#2563D6'], ['indigo', '#312E81'], ['forest', '#14532D'], ['burgundy', '#7F1D2D'], ['teal', '#0F4C5C']].map(([k, c]) => `<button class="sw ${S.pal === k ? 'on' : ''}" data-pal="${k}" style="background:${c}" title="${k}" aria-label="색상 ${k}"></button>`).join('')}</div>
   <h4>기능</h4><label class="chk"><input type="checkbox" id="mDbl" ${S.dbl ? 'checked' : ''}> 단어 더블클릭으로 사전 열기</label>
   <label class="chk"><input type="checkbox" id="mTts" ${S.tts ? 'checked' : ''}> 쪽을 넘기면 자동으로 읽어주기</label>
   <h4>내보내기와 백업</h4><div class="row"><button class="chip" data-x="md">${ic('download')}노트(MD)</button><button class="chip" data-x="pdf">${ic('download')}원본 PDF</button><button class="chip" data-x="json">${ic('download')}백업</button><button class="chip" data-x="imp">${ic('upload')}백업 불러오기</button></div>
