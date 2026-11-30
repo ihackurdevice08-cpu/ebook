@@ -1181,8 +1181,8 @@ let libTab = 'all', libQ = '';
 async function renderLib() {
   S.lib = ((await safe(DB.all('books'))) || []).sort((a, b) => (b.lastRead || b.added || 0) - (a.lastRead || a.added || 0));
   const lib = $('#lib');
-  lib.innerHTML = `<div id="libHero"><h1>내 책꽂이</h1><p>보고서와 작업 과정 문서가 꽂혀 있습니다. 마지막으로 읽던 쪽부터 이어 읽을 수 있고, 북마크와 메모는 이 브라우저에 저장됩니다.</p>
-  <div id="libBar"><button class="pill" id="lAdd" title="눌러서 PDF를 고르거나, 파일을 끌어다 놓으세요">${ic('plus')}PDF 추가 · 끌어다 놓기</button><input id="libQ" placeholder="책 이름 검색" value="${esc(libQ)}" aria-label="책 검색"><button class="pill" id="lImp" style="background:rgba(255,255,255,.2);color:#fff;box-shadow:none">${ic('upload')}백업 불러오기</button></div></div>
+  lib.innerHTML = `<div id="libHero"><h1>보고서와 작업 과정</h1><p>읽던 쪽부터 이어 읽을 수 있고, 북마크와 메모는 이 브라우저에 저장됩니다.</p>
+  <div id="libBar"><button class="pill" id="lAdd" title="PDF 파일을 선택하거나 끌어다 놓으세요">${ic('plus')}PDF 추가</button><input id="libQ" placeholder="문서 이름 검색" value="${esc(libQ)}" aria-label="책 검색"><button class="pill" id="lImp" style="background:rgba(255,255,255,.2);color:#fff;box-shadow:none">${ic('upload')}백업 불러오기</button></div></div>
   <div id="libTabs">${[['all', '전체'], ['ing', '읽는 중'], ['done', '완독'], ['fav', '즐겨찾기']].map(([k, t]) => `<button data-t="${k}" class="${libTab === k ? 'on' : ''}">${t}</button>`).join('')}</div>
   <div id="shelf"></div>`;
   paintShelf();
@@ -1193,9 +1193,9 @@ async function renderLib() {
 function paintShelf() {
   const sh = $('#shelf'); const q = libQ.trim().toLowerCase();
   const list = S.lib.filter(b => (libTab === 'all' || (libTab === 'fav' ? b.fav : libTab === 'done' ? (b.progress || 0) >= .98 : (b.progress || 0) < .98 && (b.progress || 0) > 0)) && (!q || b.title.toLowerCase().includes(q)));
-  if (!list.length) { sh.style.display = 'block'; sh.innerHTML = `<div class="empty" style="padding:60px 0">${S.lib.length ? '조건에 맞는 책이 없습니다.<br>탭이나 검색어를 바꿔 보세요.' : '아직 담긴 책이 없습니다.<br>위의 PDF 추가를 누르거나 PDF 파일을 이 화면에 끌어다 놓으세요.'}</div>`; return; }
+  if (!list.length) { sh.style.display = 'block'; sh.innerHTML = `<div class="empty" style="padding:60px 0">${S.lib.length ? '조건에 맞는 문서가 없습니다.<br>탭이나 검색어를 바꿔 보세요.' : '아직 담긴 책이 없습니다.<br>위의 PDF 추가를 누르거나 PDF 파일을 이 화면에 끌어다 놓으세요.'}</div>`; return; }
   sh.style.display = '';
-  sh.innerHTML = list.map(b => { const pr = Math.round((b.progress || 0) * 100); return `<div class="bk" data-id="${b.id}"><div class="cv" tabindex="0" role="button" aria-label="${esc(b.title)} 열기">${b.cover ? `<img src="${b.cover}" alt="">` : `<div class="noimg">${esc(b.title)}</div>`}</div><div class="plank"></div><div class="info"><div class="tt">${esc(b.title)}</div><div class="sub">${b.pages}쪽 · ${pr >= 98 ? '완독' : pr ? pr + '% 읽음' : '새 책'}${b.lastRead ? ' · ' + new Date(b.lastRead).toLocaleDateString('ko-KR') : ''}</div><div class="bar"><i style="width:${pr}%"></i></div><div class="ba"><button data-a="fav" class="${b.fav ? 'on' : ''}" title="즐겨찾기" aria-label="즐겨찾기">${ic('star')}</button><button data-a="del" title="책꽂이에서 삭제" aria-label="삭제">${ic('trash')}</button></div></div></div>`; }).join('');
+  sh.innerHTML = list.map(b => { const pr = Math.round((b.progress || 0) * 100); return `<div class="bk" data-id="${b.id}"><div class="cv" tabindex="0" role="button" aria-label="${esc(b.title)} 열기">${b.cover ? `<img src="${b.cover}" alt="">` : `<div class="noimg">${esc(b.title)}</div>`}</div><div class="plank"></div><div class="info"><div class="tt">${esc(b.title)}</div><div class="sub">${b.pages}쪽 · ${pr >= 98 ? '완독' : pr ? pr + '% 읽음' : '읽기 전'}${b.lastRead ? ' · ' + new Date(b.lastRead).toLocaleDateString('ko-KR') : ''}</div><div class="bar"><i style="width:${pr}%"></i></div><div class="ba"><button data-a="fav" class="${b.fav ? 'on' : ''}" title="즐겨찾기" aria-label="즐겨찾기">${ic('star')}</button><button data-a="del" title="목록에서 삭제" aria-label="삭제">${ic('trash')}</button></div></div></div>`; }).join('');
 }
 $('#lib').addEventListener('click', async e => {
   const bk = e.target.closest('.bk'); if (!bk) return; const id = bk.dataset.id, a = e.target.closest('button')?.dataset.a;
