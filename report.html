@@ -326,6 +326,7 @@ body::after{content:"";position:fixed;inset:0;z-index:300;pointer-events:none;op
       <button class="tb" id="bLast" title="맨 끝 (End)" aria-label="맨 끝"><svg class="i"><use href="#i-last"/></svg></button>
     </div>
     <div class="grow"></div>
+    <button class="tb" id="bDl" title="이 책 PDF 다운로드" aria-label="PDF 다운로드"><svg class="i"><use href="#i-download"/></svg></button>
     <button class="tb" id="bSearch" title="검색 (Ctrl+F)" aria-label="검색"><svg class="i"><use href="#i-search"/></svg></button>
     <button class="tb" id="bMark" title="북마크 (B)" aria-label="북마크"><svg class="i"><use href="#i-bookmark"/></svg></button>
     <button class="tb" id="bDict" title="사전 (D)" aria-label="사전"><svg class="i"><use href="#i-lang"/></svg></button>
@@ -1195,14 +1196,16 @@ function paintShelf() {
   const list = S.lib.filter(b => (libTab === 'all' || (libTab === 'fav' ? b.fav : libTab === 'done' ? (b.progress || 0) >= .98 : (b.progress || 0) < .98 && (b.progress || 0) > 0)) && (!q || b.title.toLowerCase().includes(q)));
   if (!list.length) { sh.style.display = 'block'; sh.innerHTML = `<div class="empty" style="padding:60px 0">${S.lib.length ? '조건에 맞는 책이 없습니다.<br>탭이나 검색어를 바꿔 보세요.' : '아직 담긴 책이 없습니다.<br>위의 PDF 추가를 누르거나 PDF 파일을 이 화면에 끌어다 놓으세요.'}</div>`; return; }
   sh.style.display = '';
-  sh.innerHTML = list.map(b => { const pr = Math.round((b.progress || 0) * 100); return `<div class="bk" data-id="${b.id}"><div class="cv" tabindex="0" role="button" aria-label="${esc(b.title)} 열기">${b.cover ? `<img src="${b.cover}" alt="">` : `<div class="noimg">${esc(b.title)}</div>`}</div><div class="plank"></div><div class="info"><div class="tt">${esc(b.title)}</div><div class="sub">${b.pages}쪽 · ${pr >= 98 ? '완독' : pr ? pr + '% 읽음' : '새 책'}${b.lastRead ? ' · ' + new Date(b.lastRead).toLocaleDateString('ko-KR') : ''}</div><div class="bar"><i style="width:${pr}%"></i></div><div class="ba"><button data-a="fav" class="${b.fav ? 'on' : ''}" title="즐겨찾기" aria-label="즐겨찾기">${ic('star')}</button><button data-a="del" title="책꽂이에서 삭제" aria-label="삭제">${ic('trash')}</button></div></div></div>`; }).join('');
+  sh.innerHTML = list.map(b => { const pr = Math.round((b.progress || 0) * 100); return `<div class="bk" data-id="${b.id}"><div class="cv" tabindex="0" role="button" aria-label="${esc(b.title)} 열기">${b.cover ? `<img src="${b.cover}" alt="">` : `<div class="noimg">${esc(b.title)}</div>`}</div><div class="plank"></div><div class="info"><div class="tt">${esc(b.title)}</div><div class="sub">${b.pages}쪽 · ${pr >= 98 ? '완독' : pr ? pr + '% 읽음' : '새 책'}${b.lastRead ? ' · ' + new Date(b.lastRead).toLocaleDateString('ko-KR') : ''}</div><div class="bar"><i style="width:${pr}%"></i></div><div class="ba"><button data-a="dl" title="PDF 다운로드" aria-label="PDF 다운로드">${ic('download')}</button><button data-a="fav" class="${b.fav ? 'on' : ''}" title="즐겨찾기" aria-label="즐겨찾기">${ic('star')}</button><button data-a="del" title="책꽂이에서 삭제" aria-label="삭제">${ic('trash')}</button></div></div></div>`; }).join('');
 }
 $('#lib').addEventListener('click', async e => {
   const bk = e.target.closest('.bk'); if (!bk) return; const id = bk.dataset.id, a = e.target.closest('button')?.dataset.a;
-  if (a === 'fav') { const b = await DB.get('books', id); b.fav = !b.fav; await DB.put('books', b); renderLib(); }
+  if (a === 'dl') { await dlBook(id); }
+  else if (a === 'fav') { const b = await DB.get('books', id); b.fav = !b.fav; await DB.put('books', b); renderLib(); }
   else if (a === 'del') { if (confirm('책꽂이에서 이 책을 삭제할까요? 저장한 북마크와 메모도 함께 삭제됩니다.')) { await DB.del('books', id); await DB.del('files', id); if (S.book && S.book.id === id) { S.book = null; S.pdf = null; pagesEl.innerHTML = ''; } renderLib(); } }
   else if (e.target.closest('.cv')) openBook(id);
 });
+async function dlBook(id) { const b = await DB.get('books', id), bl = await DB.get('files', id); if (!bl) return; const n = (b && (b.name || b.title) || 'book').replace(/\.pdf$/i, '') + '.pdf'; const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 $('#lib').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('cv')) e.target.click(); });
 $('#bLib').onclick = async () => { hideSearchBar(); hidePop(); await flushBook(); renderLib(); $('#lib').classList.remove('hide'); };
 $('#fileIn').onchange = e => { openFiles(e.target.files); e.target.value = ''; };
@@ -1227,6 +1230,7 @@ $('#bSide').onclick = toggleSide;
 $('#bFirst').onclick = () => goTo(1); $('#bLast').onclick = () => goTo(S.N);
 $('#bPrev').onclick = () => step(-1); $('#bNext').onclick = () => step(1);
 $('#bSearch').onclick = () => openTab('search');
+$('#bDl').onclick = () => { if (S.book) dlBook(S.book.id); };
 $('#bMark').onclick = () => S.book && toggleMark();
 $('#bZi').onclick = () => setZoom(S.scale * 1.15); $('#bZo').onclick = () => setZoom(S.scale / 1.15);
 $('#bFull').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
