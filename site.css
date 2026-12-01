@@ -88,3 +88,5 @@ header nav a.on::after{left:6px;right:6px}
 .dl a{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 16px;border:1px solid var(--line);border-radius:99px;color:var(--ink);text-decoration:none;font-weight:600;background:rgba(255,253,249,.6);transition:border-color .25s,color .25s,transform .35s var(--ease)}
 .dl a::before{content:"↓";color:var(--accent);font-weight:700}
 .dl a:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+.st2 .sr li.pl{font-size:15px!important;padding:14px 0 0!important}
+.st2 .sr li.pl a{color:#2347b0;font-weight:700;text-decoration:none;border-bottom:1px solid currentColor}

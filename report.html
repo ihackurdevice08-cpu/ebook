@@ -1278,7 +1278,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) flush
     const br = await addToLibrary(fr); if (!br.named) { br.title='데이터 분석을 통한 문제 해결'; br.named=true; await DB.put('books',br); }
     /* 보고서 PDF가 갱신되면 이전 판본이 책꽂이에 남지 않게 정리(북마크·메모가 없는 경우만) */
     for (const o of (await safe(DB.all('books'))) || []) { if (o.id !== br.id && o.name === fr.name && !(o.bookmarks && o.bookmarks.length) && !(o.annots && o.annots.length)) { await DB.del('books', o.id); await DB.del('files', o.id); } }
-    if (fp && location.hash === '#prompt') await openBookFromBlob(fp, fp.name); /* 작업 과정 페이지의 전체 보기 링크는 문서를 바로 연다 */
+    const hm = /^#prompt(?:-(\d+))?$/.exec(location.hash);
+    if (fp && hm) { await openBookFromBlob(fp, fp.name); goTo(hm[1] ? +hm[1] : 1); } /* 작업 과정 페이지의 링크는 문서를 열고 지정한 쪽(없으면 1쪽)으로 이동한다 */
     else { await renderLib(); $('#lib').classList.remove('hide'); $('#loading').classList.add('hide'); } /* 보고서 탭은 책꽂이부터 보여 준다 */
   }
   catch (e) { console.error(e); toast('보고서를 불러오지 못했습니다. 새로고침해 주세요.'); }
