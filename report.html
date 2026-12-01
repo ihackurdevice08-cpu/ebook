@@ -209,8 +209,6 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;str
 .bk .cv{position:relative;width:100%;aspect-ratio:3/4.2;border-radius:3px 8px 8px 3px;cursor:pointer;background:var(--a1);overflow:hidden;
   box-shadow:0 18px 20px -8px rgba(27,24,20,.45),0 2px 4px rgba(27,24,20,.3);transform-origin:left center;transition:transform .25s}
 .bk .cv:hover{transform:rotateY(-14deg) translateY(-3px)}
-.bk .cv.opening{transform:rotateY(-105deg) scale(1.06);transition:transform .45s cubic-bezier(.4,0,.2,1);z-index:3}
-@media(prefers-reduced-motion:reduce){.bk .cv.opening{transform:none;transition:none}}
 .bk .cv img{width:100%;height:100%;object-fit:cover;display:block}
 .bk .cv::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.42) 0,rgba(0,0,0,.05) 4%,rgba(255,255,255,.32) 6%,rgba(255,255,255,0) 9%,rgba(0,0,0,0) 94%,rgba(0,0,0,.18) 100%);pointer-events:none}
 .bk .noimg{display:flex;align-items:center;justify-content:center;height:100%;color:#fff;padding:14px;text-align:center;font-weight:700}
@@ -1204,12 +1202,30 @@ function paintShelf() {
   sh.style.display = '';
   sh.innerHTML = list.map(b => { const pr = Math.round((b.progress || 0) * 100); return `<div class="bk" data-id="${b.id}"><div class="cv" tabindex="0" role="button" aria-label="${esc(b.title)} 열기">${b.cover ? `<img src="${b.cover}" alt="">` : `<div class="noimg">${esc(b.title)}</div>`}</div><div class="plank"></div><div class="info"><div class="tt">${esc(b.title)}</div><div class="sub">${b.pages}쪽 · ${pr >= 98 ? '완독' : pr ? pr + '% 읽음' : '새 책'}${b.lastRead ? ' · ' + new Date(b.lastRead).toLocaleDateString('ko-KR') : ''}</div><div class="bar"><i style="width:${pr}%"></i></div><div class="ba"><button data-a="dl" title="PDF 다운로드" aria-label="PDF 다운로드">${ic('download')}</button><button data-a="fav" class="${b.fav ? 'on' : ''}" title="즐겨찾기" aria-label="즐겨찾기">${ic('star')}</button><button data-a="del" title="책꽂이에서 삭제" aria-label="삭제">${ic('trash')}</button></div></div></div>`; }).join('');
 }
+/* 책 열기 전환: 표지를 화면 가운데로 띄운 뒤 왼쪽 책등을 축으로 펼치고, 그 사이에 문서를 불러온다 */
+function bookOpenFx(cv, open) {
+  const rc = cv.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
+  const sc = Math.min(1.5, (vh * .62) / rc.height, (vw * .8) / (rc.width * 2));
+  const dx = vw / 2 - (rc.left + rc.width / 2) - rc.width * sc * .5, dy = vh / 2 - (rc.top + rc.height / 2);
+  const ov = document.createElement('div');
+  ov.style.cssText = `position:fixed;left:${rc.left}px;top:${rc.top}px;width:${rc.width}px;height:${rc.height}px;z-index:300;perspective:1800px;pointer-events:none`;
+  const bg = document.createElement('div'); bg.style.cssText = 'position:absolute;inset:0;background:var(--bg,#fff);border-radius:2px 8px 8px 2px;box-shadow:0 30px 60px -20px rgba(0,0,0,.55);opacity:0';
+  const pg = document.createElement('div'); pg.style.cssText = 'position:absolute;inset:0;background:linear-gradient(90deg,#d9d2c3,#fffdf8 8%,#fffdf8);border-radius:2px 8px 8px 2px';
+  const fr = cv.cloneNode(true); fr.className = 'cv'; fr.removeAttribute('tabindex'); fr.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;transform-origin:left center;backface-visibility:hidden;transform:none;transition:none;box-shadow:0 18px 30px -10px rgba(0,0,0,.5)';
+  ov.append(bg, pg, fr); document.body.append(ov); cv.style.visibility = 'hidden';
+  const E = 'cubic-bezier(.45,0,.2,1)', opt = (d, dl = 0) => ({ duration: d, delay: dl, easing: E, fill: 'forwards' });
+  ov.animate([{ transform: 'none' }, { transform: `translate(${dx}px,${dy}px) scale(${sc})` }], opt(420));
+  bg.animate([{ opacity: 0 }, { opacity: 1 }], opt(420));
+  fr.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(-168deg)' }], opt(640, 330));
+  setTimeout(open, 760);
+  setTimeout(() => { ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }).onfinish = () => { ov.remove(); cv.style.visibility = ''; }; }, 980);
+}
 $('#lib').addEventListener('click', async e => {
   const bk = e.target.closest('.bk'); if (!bk) return; const id = bk.dataset.id, a = e.target.closest('button')?.dataset.a;
   if (a === 'dl') { await dlBook(id); }
   else if (a === 'fav') { const b = await DB.get('books', id); b.fav = !b.fav; await DB.put('books', b); renderLib(); }
   else if (a === 'del') { if (confirm('책꽂이에서 이 책을 삭제할까요? 저장한 북마크와 메모도 함께 삭제됩니다.')) { await DB.del('books', id); await DB.del('files', id); if (S.book && S.book.id === id) { S.book = null; S.pdf = null; pagesEl.innerHTML = ''; } renderLib(); } }
-  else if (e.target.closest('.cv')) { const cv = e.target.closest('.cv'); if (!matchMedia('(prefers-reduced-motion:reduce)').matches) { cv.classList.add('opening'); await new Promise(res => setTimeout(res, 380)); } openBook(id); }
+  else if (e.target.closest('.cv')) { const cv = e.target.closest('.cv'); if (matchMedia('(prefers-reduced-motion:reduce)').matches) openBook(id); else bookOpenFx(cv, () => openBook(id)); }
 });
 async function dlBook(id) { const b = await DB.get('books', id), bl = await DB.get('files', id); if (!bl) return; const n = (b && (b.name || b.title) || 'book').replace(/\.pdf$/i, '') + '.pdf'; const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 $('#lib').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('cv')) e.target.click(); });
