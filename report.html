@@ -585,16 +585,17 @@ async function loadSizes() {
   if (S.mode === 'scroll') resizeIdle();
 }
 function resizeIdle() { S.pages.forEach(po => { if (po.state !== 'done') sizeWrap(po); }); }
+function readEnd() { if (S.mode === 'scroll') return S.cur; const n = spreadNums(S.cur); return n[n.length - 1]; }
 function flushBook() {
   if (!S.book || !S.pdf) return Promise.resolve();
   clearTimeout(saveT);
-  S.book.lastPage = S.cur; S.book.progress = S.N > 1 ? (S.cur - 1) / (S.N - 1) : 1;
+  S.book.lastPage = S.cur; S.book.progress = S.N > 1 ? (readEnd() - 1) / (S.N - 1) : 1;
   return Promise.resolve(DB.put('books', S.book)).catch(() => {});
 }
 function persistBook() {
   if (!S.book) return;
   clearTimeout(saveT);
-  saveT = setTimeout(() => { S.book.lastPage = S.cur; S.book.progress = S.N > 1 ? (S.cur - 1) / (S.N - 1) : 1; safe(DB.put('books', S.book)); }, 400);
+  saveT = setTimeout(() => { S.book.lastPage = S.cur; S.book.progress = S.N > 1 ? (readEnd() - 1) / (S.N - 1) : 1; safe(DB.put('books', S.book)); }, 400);
 }
 
 /* ---------- 레이아웃과 렌더링 ---------- */
@@ -746,6 +747,8 @@ function flip(old, dir) {
   tick();
 }
 function step(dir) {
+  if (dir > 0 && readEnd() >= S.N) return;
+  if (dir < 0 && (S.mode === 'scroll' ? S.cur : spreadNums(S.cur)[0]) <= 1) return;
   if (S.mode === 'scroll') { goTo(S.cur + dir); return; }
   const nums = spreadNums(S.cur);
   goTo(dir > 0 ? nums[nums.length - 1] + 1 : nums[0] - 1);
@@ -753,9 +756,9 @@ function step(dir) {
 function updateUI() {
   const nums = S.mode === 'scroll' ? [S.cur] : spreadNums(S.cur);
   $('#pageIn').value = nums.length > 1 ? nums.join('-') : nums[0];
-  $('#slider').value = S.cur;
-  const pct = S.N > 1 ? Math.round((S.cur - 1) / (S.N - 1) * 100) : 100;
-  $('#fLeft').textContent = `${S.cur} / ${S.N}쪽`; $('#fRight').textContent = `${pct}% 읽음`;
+  $('#slider').value = nums[nums.length - 1];
+  const end = nums[nums.length - 1], pct = S.N > 1 ? Math.round((end - 1) / (S.N - 1) * 100) : 100;
+  $('#fLeft').textContent = `${end} / ${S.N}쪽`; $('#fRight').textContent = `${pct}% 읽음`;
   $('#bPrev').disabled = $('#bFirst').disabled = nums[0] <= 1;
   $('#bNext').disabled = $('#bLast').disabled = nums[nums.length - 1] >= S.N;
   $('#bMark').classList.toggle('on', isMarked(S.cur));
