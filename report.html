@@ -347,20 +347,20 @@ body::after{content:"";position:fixed;inset:0;z-index:300;pointer-events:none;op
         <button class="tab" data-t="thumbs" title="썸네일" aria-label="썸네일"><svg class="i"><use href="#i-grid"/></svg></button>
         <button class="tab" data-t="search" title="검색" aria-label="검색"><svg class="i"><use href="#i-search"/></svg></button>
         <button class="tab" data-t="marks" title="북마크" aria-label="북마크"><svg class="i"><use href="#i-bookmark"/></svg></button>
-        <button class="tab" data-t="notes" title="밑줄과 메모" aria-label="밑줄과 메모"><svg class="i"><use href="#i-hl"/></svg></button>
+        <button class="tab" data-t="notes" title="밑줄 및 메모" aria-label="밑줄 및 메모"><svg class="i"><use href="#i-hl"/></svg></button>
         <button class="tab" data-t="words" title="단어장" aria-label="단어장"><svg class="i"><use href="#i-words"/></svg></button>
       </div>
       <div id="sideBody">
         <div class="pane on" id="p-toc"><div class="toc" id="tocBox"></div></div>
         <div class="pane" id="p-thumbs"><div id="thumbs"></div></div>
         <div class="pane" id="p-search">
-          <input id="sq" placeholder="찾을 단어를 입력하세요" aria-label="검색어">
+          <input id="sq" placeholder="검색어를 입력하세요" aria-label="검색어">
           <div class="row" style="margin-bottom:10px"><label class="chk" style="padding:0"><input type="checkbox" id="sCase"> 대소문자 구분</label></div>
           <div id="sRes"></div>
         </div>
-        <div class="pane" id="p-marks"><div class="ph"><span>북마크</span><button class="btn" id="addMark"><svg class="i"><use href="#i-plus"/></svg>현재 쪽 추가</button></div><div id="markList"></div></div>
+        <div class="pane" id="p-marks"><div class="ph"><span>북마크</span><button class="btn" id="addMark"><svg class="i"><use href="#i-plus"/></svg>현재 페이지 북마크 추가</button></div><div id="markList"></div></div>
         <div class="pane" id="p-notes">
-          <div class="ph"><span>밑줄과 메모</span><button class="btn" id="addPageNote"><svg class="i"><use href="#i-plus"/></svg>쪽 메모</button></div>
+          <div class="ph"><span>밑줄 및 메모</span><button class="btn" id="addPageNote"><svg class="i"><use href="#i-plus"/></svg>페이지 메모</button></div>
           <div class="seg" id="noteSeg"><button data-f="all" class="on">전체</button><button data-f="hl">형광펜</button><button data-f="ul">밑줄</button><button data-f="note">메모</button></div>
           <div id="noteList"></div>
         </div>
@@ -371,7 +371,7 @@ body::after{content:"";position:fixed;inset:0;z-index:300;pointer-events:none;op
     <aside id="dict" aria-label="사전">
       <div id="dHead">
         <div class="ph" style="margin-bottom:8px"><span>사전</span><button class="tb" style="color:var(--ink)" id="dClose" aria-label="사전 닫기"><svg class="i"><use href="#i-x"/></svg></button></div>
-        <form id="dForm"><input id="dIn" placeholder="영어 또는 한글 단어, 문장" aria-label="사전 검색어"><button class="btn pri" type="submit" style="height:38px;border-radius:19px">검색</button></form>
+        <form id="dForm"><input id="dIn" placeholder="검색할 단어 또는 문장" aria-label="사전 검색어"><button class="btn pri" type="submit" style="height:38px;border-radius:19px">검색</button></form>
       </div>
       <div id="dBody"><div class="empty">본문에서 단어를 더블클릭하거나<br>문장을 드래그해 사전을 열 수 있습니다.</div></div>
     </aside>
@@ -785,7 +785,7 @@ function drawRibbon(po) {
 function renderMarks() {
   const box = $('#markList'); if (!S.book) return;
   const bm = S.book.bookmarks;
-  if (!bm.length) { box.innerHTML = '<div class="empty">북마크가 없습니다.<br>상단의 북마크 버튼이나 B 키로 현재 쪽을 저장하세요.</div>'; return; }
+  if (!bm.length) { box.innerHTML = '<div class="empty">북마크가 없습니다.<br>상단의 북마크 버튼이나 B 키로 현재 페이지를 저장하세요.</div>'; return; }
   box.innerHTML = bm.map(b => `<div class="item" data-id="${b.id}"><div class="meta"><span class="pg" style="font-weight:700;color:var(--a1)">${b.page}쪽</span><span>${new Date(b.ts).toLocaleDateString('ko-KR')}</span><span class="acts"><button data-a="ren" title="이름 변경">${ic('edit')}</button><button data-a="del" title="삭제">${ic('trash')}</button></span></div><div class="n" style="margin-top:0">${esc(b.label) || '<span style="color:var(--muted)">이름 없음</span>'}</div></div>`).join('');
 }
 $('#markList').addEventListener('click', e => {
@@ -940,7 +940,7 @@ $('#pop').addEventListener('click', e => {
 /* 메모 편집 */
 function openNoteEd(a, x, y) {
   const ed = $('#noteEd');
-  ed.innerHTML = `${a.text ? `<div class="q">${esc(a.text)}</div>` : `<div class="q">${a.page}쪽 메모</div>`}<textarea placeholder="메모를 입력하세요" aria-label="메모">${esc(a.note)}</textarea><div class="row" style="justify-content:flex-end"><button class="btn danger" data-d>삭제</button><button class="btn" data-c>취소</button><button class="btn pri" data-s>저장</button></div>`;
+  ed.innerHTML = `${a.text ? `<div class="q">${esc(a.text)}</div>` : `<div class="q">${a.page}페이지 메모</div>`}<textarea placeholder="메모를 입력하세요" aria-label="메모">${esc(a.note)}</textarea><div class="row" style="justify-content:flex-end"><button class="btn danger" data-d>삭제</button><button class="btn" data-c>취소</button><button class="btn pri" data-s>저장</button></div>`;
   ed._a = a; ed.classList.remove('hide'); ed.style.transform = 'none';
   const r = a.rects && a.rects[0] && S.pages.find(p => p.num === a.page);
   let px = x ?? innerWidth / 2 - 160, py = y ?? 120;
@@ -959,7 +959,7 @@ function renderNotes() {
   const box = $('#noteList'); if (!S.book) return; const f = S.noteFilter;
   const list = S.book.annots.filter(a => f === 'all' || (f === 'note' ? a.note : a.type === f)).sort((a, b) => a.page - b.page || a.ts - b.ts);
   if (!list.length) { box.innerHTML = '<div class="empty">표시할 항목이 없습니다.<br>본문을 드래그하면 형광펜, 밑줄, 메모를 추가할 수 있습니다.</div>'; return; }
-  box.innerHTML = list.map(a => `<div class="item" data-id="${a.id}" style="--c:${(COLORS[a.color] || COLORS.y)[a.type === 'ul' ? 1 : 0]}"><div class="meta"><span class="dot" style="background:${(COLORS[a.color] || COLORS.y)[a.type === 'ul' ? 1 : 0]}"></span><span>${a.page}쪽 · ${a.type === 'ul' ? '밑줄' : a.type === 'note' ? '쪽 메모' : '형광펜'}</span><span class="acts"><button data-a="memo" title="메모">${ic('memo')}</button><button data-a="del" title="삭제">${ic('trash')}</button></span></div>${a.text ? `<div class="q">${esc(a.text.slice(0, 220))}</div>` : ''}${a.note ? `<div class="n">${esc(a.note)}</div>` : ''}</div>`).join('');
+  box.innerHTML = list.map(a => `<div class="item" data-id="${a.id}" style="--c:${(COLORS[a.color] || COLORS.y)[a.type === 'ul' ? 1 : 0]}"><div class="meta"><span class="dot" style="background:${(COLORS[a.color] || COLORS.y)[a.type === 'ul' ? 1 : 0]}"></span><span>${a.page}쪽 · ${a.type === 'ul' ? '밑줄' : a.type === 'note' ? '페이지 메모' : '형광펜'}</span><span class="acts"><button data-a="memo" title="메모">${ic('memo')}</button><button data-a="del" title="삭제">${ic('trash')}</button></span></div>${a.text ? `<div class="q">${esc(a.text.slice(0, 220))}</div>` : ''}${a.note ? `<div class="n">${esc(a.note)}</div>` : ''}</div>`).join('');
 }
 $('#noteSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.noteFilter = b.dataset.f; $$('#noteSeg button').forEach(x => x.classList.toggle('on', x === b)); renderNotes(); });
 $('#noteList').addEventListener('click', e => {
@@ -1140,7 +1140,7 @@ function exportMd() {
   const b = S.book; let o = `# ${b.title}\n\n`;
   if (b.bookmarks.length) o += `## 북마크\n\n` + b.bookmarks.map(m => `- ${m.page}쪽${m.label ? ' ' + m.label : ''}`).join('\n') + '\n\n';
   const an = [...b.annots].sort((x, y) => x.page - y.page || x.ts - y.ts);
-  if (an.length) o += `## 밑줄과 메모\n\n` + an.map(a => `- ${a.page}쪽 ${a.type === 'ul' ? '[밑줄]' : a.type === 'note' ? '[쪽 메모]' : '[형광펜]'}${a.text ? '\n  > ' + a.text : ''}${a.note ? '\n  메모: ' + a.note.replace(/\n/g, ' ') : ''}`).join('\n') + '\n\n';
+  if (an.length) o += `## 밑줄 및 메모\n\n` + an.map(a => `- ${a.page}쪽 ${a.type === 'ul' ? '[밑줄]' : a.type === 'note' ? '[페이지 메모]' : '[형광펜]'}${a.text ? '\n  > ' + a.text : ''}${a.note ? '\n  메모: ' + a.note.replace(/\n/g, ' ') : ''}`).join('\n') + '\n\n';
   const ws = S.words.filter(w => w.book === b.title); if (ws.length) o += `## 단어\n\n` + ws.map(w => `- **${w.word}** ${w.ko ? w.ko.replace(/<[^>]+>/g, '') : ''} ${w.def}`).join('\n') + '\n';
   dl(b.title.replace(/[\\/:*?"<>|]/g, '_') + ' 노트.md', o, 'text/markdown');
 }
